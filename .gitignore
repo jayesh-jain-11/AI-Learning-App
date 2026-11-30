@@ -1,0 +1,35 @@
+# Dependencies
+**/node_modules/
+
+# Builds and caches
+**/dist/
+**/dist-ssr/
+**/.vite/
+**/.cache/
+coverage/
+
+# Environment and local configuration
+**/.env
+**/.env.*
+!**/.env.example
+
+# Backend uploads and temporary files
+backend/uploads/
+
+# Logs
+**/*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Security and deployment files
+*.pem
+*.key
