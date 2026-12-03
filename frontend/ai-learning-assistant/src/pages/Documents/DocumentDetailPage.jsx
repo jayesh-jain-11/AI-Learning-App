@@ -4,7 +4,8 @@ import documentService from '../../services/documentService';
 import Spinner from '../../components/common/Spinner';
 import toast from 'react-hot-toast';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
-import { BASE_URL } from '../../utils/apiPaths';
+import axiosInstance from '../../utils/axiosInstance';
+import { API_PATHS } from '../../utils/apiPaths';
 import PageHeader from '../../components/common/PageHeader';
 import Tabs from '../../components/common/Tabs';
 import ChatInterface from '../../components/chat/ChatInterface';
@@ -17,6 +18,8 @@ const DocumentDetailPage = () => {
     const { id } = useParams();
     const [document, setDocument] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [pdfUrl, setPdfUrl] = useState(null);
+    const [pdfLoading, setPdfLoading] = useState(false);
     const [activeTab, setActiveTab] = useState('Content');
 
     useEffect(() => {
@@ -33,29 +36,48 @@ const DocumentDetailPage = () => {
         fetchDocumentDetails();
     }, [id]);
 
-    //Helper function to get the full PDF URL
-    const getPdfUrl = () => {
-        if (!document?.data?.filePath) return null;
-
-        const filePath = document.data.filePath;
-
-        if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
-            return filePath;
+    useEffect(() => {
+        if (!document?.data?._id) {
+            setPdfUrl(null);
+            return;
         }
 
-        const baseUrl = process.env.REACT_APP_API_URL || 'http://localhost:8080';
-        return `${baseUrl}${filePath.startsWith('/') ? '' : '/'}${filePath}`;
-    };
+        let objectUrl;
+
+        const fetchPdf = async () => {
+            setPdfLoading(true);
+            try {
+                const response = await axiosInstance.get(
+                    API_PATHS.DOCUMENTS.GET_DOCUMENT_FILE(document.data._id),
+                    { responseType: 'blob' }
+                );
+
+                objectUrl = URL.createObjectURL(response.data);
+                setPdfUrl(objectUrl);
+            } catch (error) {
+                setPdfUrl(null);
+                toast.error('Failed to load PDF');
+            } finally {
+                setPdfLoading(false);
+            }
+        };
+
+        fetchPdf();
+
+        return () => {
+            if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+            }
+        };
+    }, [document?.data?._id]);
 
     const renderContent = () => {
-        if (loading) {
+        if (loading || pdfLoading) {
             return <Spinner />;
         }
-        if (!document || !document.data || !document.data.filePath) {
+        if (!document || !document.data || !pdfUrl) {
             return <div className="text-center p-8">PDF not available</div>;
         }
-
-        const pdfUrl = getPdfUrl();
 
         return (
             <div className="bg-white border border-gray-300 rounded-lg overflow-hidden shadow-sm">

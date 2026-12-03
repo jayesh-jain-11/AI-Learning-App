@@ -5,6 +5,63 @@ import { extractTextFromPDF } from '../utils/pdfParser.js';
 import { chunkText } from '../utils/textChunker.js';
 import fs from 'fs/promises';
 import mongoose from 'mongoose';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const uploadDir = path.join(__dirname, '../uploads/documents');
+
+const fileExists = async (targetPath) => {
+    try {
+        await fs.access(targetPath);
+        return true;
+    } catch {
+        return false;
+    }
+};
+
+const getStoredFileNameFromPath = (filePath) => {
+    if (!filePath) return '';
+
+    const decodeName = (name) => {
+        try {
+            return decodeURIComponent(name);
+        } catch {
+            return name;
+        }
+    };
+
+    try {
+        if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
+            return decodeName(path.basename(new URL(filePath).pathname));
+        }
+    } catch {
+        // Fall through and treat it as a plain path-like string.
+    }
+
+    return decodeName(path.basename(filePath));
+};
+
+const getOnDiskFilePath = async (document) => {
+    const fromFileName = path.basename(document.fileName || '');
+    if (fromFileName) {
+        const candidate = path.join(uploadDir, fromFileName);
+        if (await fileExists(candidate)) {
+            return candidate;
+        }
+    }
+
+    const fromStoredPath = getStoredFileNameFromPath(document.filePath);
+    if (fromStoredPath) {
+        const candidate = path.join(uploadDir, fromStoredPath);
+        if (await fileExists(candidate)) {
+            return candidate;
+        }
+    }
+
+    return null;
+};
 
 //@desc     Upload PDF document
 //@route    POST /api/documents/upload
@@ -184,6 +241,44 @@ export const getDocument = async (req, res, next) => {
     }
 };
 
+//@desc     Get a user's PDF file
+//@route    GET /api/documents/:id/file
+//@access   Private
+export const getDocumentFile = async (req, res, next) => {
+    try {
+        const document = await Document.findOne({
+            _id: req.params.id,
+            userId: req.user._id
+        });
+
+        if (!document) {
+            return res.status(404).json({
+                success: false,
+                error: 'Document not found',
+                statusCode: 404
+            });
+        }
+
+        const resolvedPath = await getOnDiskFilePath(document);
+
+        if (!resolvedPath) {
+            return res.status(404).json({
+                success: false,
+                error: 'Document file not found',
+                statusCode: 404
+            });
+        }
+
+        const downloadName = path.basename(document.fileName || 'document.pdf');
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `inline; filename="${downloadName}"`);
+
+        return res.sendFile(resolvedPath);
+    } catch (error) {
+        next(error);
+    }
+};
+
 //@desc     Delete a Documents
 //@route    DELETE /api/documents/:id
 //@access   Private
@@ -202,8 +297,20 @@ export const deleteDocument = async (req, res, next) => {
             });
         }
 
-        //Delete file from filesystem
-        await fs.unlink(document.filePath).catch(() => { });
+        const resolvedPath = await getOnDiskFilePath(document);
+        if (resolvedPath) {
+            try {
+                await fs.unlink(resolvedPath);
+            } catch (unlinkError) {
+                if (unlinkError.code !== 'ENOENT') {
+                    console.error('Failed to delete document file:', {
+                        documentId: document._id.toString(),
+                        filePath: resolvedPath,
+                        message: unlinkError.message,
+                    });
+                }
+            }
+        }
 
         //Delete document 
         await document.deleteOne();

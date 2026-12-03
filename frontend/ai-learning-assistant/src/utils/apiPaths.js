@@ -1,4 +1,4 @@
-export const BASE_URL = "http://localhost:8080";
+export const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
 
 export const API_PATHS = {
     AUTH: {
@@ -13,6 +13,7 @@ export const API_PATHS = {
         UPLOAD: "/api/documents/upload",
         GET_DOCUMENTS: "/api/documents",
         GET_DOCUMENTS_BY_ID: (id) => `/api/documents/${id}`,
+        GET_DOCUMENT_FILE: (id) => `/api/documents/${id}/file`,
         UPDATE_DOCUMENT: (id) => `/api/documents/${id}`,
         DELETE_DOCUMENT: (id) => `/api/documents/${id}`
     },
