@@ -11,6 +11,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const uploadDir = path.join(__dirname, '../uploads/documents');
+const resolvedUploadDir = path.resolve(uploadDir);
 
 const fileExists = async (targetPath) => {
     try {
@@ -21,42 +22,63 @@ const fileExists = async (targetPath) => {
     }
 };
 
-const getStoredFileNameFromPath = (filePath) => {
-    if (!filePath) return '';
+const decodeThenBasename = (value) => {
+    if (!value) return '';
 
-    const decodeName = (name) => {
-        try {
-            return decodeURIComponent(name);
-        } catch {
-            return name;
-        }
-    };
-
+    let decoded = value;
     try {
-        if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
-            return decodeName(path.basename(new URL(filePath).pathname));
-        }
+        decoded = decodeURIComponent(value);
     } catch {
-        // Fall through and treat it as a plain path-like string.
+        decoded = value;
     }
 
-    return decodeName(path.basename(filePath));
+    return path.basename(decoded);
+};
+
+const getRawLastPathSegment = (filePath) => {
+    if (!filePath) return '';
+
+    if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
+        try {
+            const pathname = new URL(filePath).pathname;
+            const segments = pathname.split('/').filter(Boolean);
+            return segments.length ? segments[segments.length - 1] : '';
+        } catch {
+            return '';
+        }
+    }
+
+    const segments = filePath.split('/').filter(Boolean);
+    return segments.length ? segments[segments.length - 1] : '';
+};
+
+const resolveUploadPathIfSafe = (fileName) => {
+    if (!fileName) return null;
+
+    const candidatePath = path.resolve(uploadDir, fileName);
+    if (!candidatePath.startsWith(resolvedUploadDir + path.sep)) {
+        return null;
+    }
+
+    return candidatePath;
 };
 
 const getOnDiskFilePath = async (document) => {
-    const fromFileName = path.basename(document.fileName || '');
-    if (fromFileName) {
-        const candidate = path.join(uploadDir, fromFileName);
-        if (await fileExists(candidate)) {
-            return candidate;
-        }
-    }
+    const rawPathSegment = getRawLastPathSegment(document.filePath);
+    const candidates = [
+        decodeThenBasename(document.fileName || ''),
+        decodeThenBasename(rawPathSegment),
+        path.basename(rawPathSegment),
+    ];
 
-    const fromStoredPath = getStoredFileNameFromPath(document.filePath);
-    if (fromStoredPath) {
-        const candidate = path.join(uploadDir, fromStoredPath);
-        if (await fileExists(candidate)) {
-            return candidate;
+    for (const candidateName of candidates) {
+        const safePath = resolveUploadPathIfSafe(candidateName);
+        if (!safePath) {
+            continue;
+        }
+
+        if (await fileExists(safePath)) {
+            return safePath;
         }
     }
 
