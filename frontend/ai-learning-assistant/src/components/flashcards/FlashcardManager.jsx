@@ -31,7 +31,7 @@ const FlashcardManager = ({ documentId }) => {
     const fetchFlashcardSets = async () => {
         setLoading(true);
         try {
-            const response = await flashcardService.getAllFlashcardsSets(documentId);
+            const response = await flashcardService.getFlashcardsForDocument(documentId);
             setFlashcardSets(response.data);
         } catch (error) {
             toast.error("Failed to fetch Flashcard sets.");
@@ -52,6 +52,7 @@ const FlashcardManager = ({ documentId }) => {
         try {
             await aiService.generateFlashcards(documentId);
             toast.success("Flashcards generated Successfully");
+            await fetchFlashcardSets();
         } catch (error) {
             toast.error(error.message || "Failed to generate flashcards.");
         } finally {
@@ -341,7 +342,7 @@ const FlashcardManager = ({ documentId }) => {
                             type="button"
                             onClick={() => setIsDeletedModalOpen(false)}
                             disabled={deleting}
-                            className="px-5 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm rounded-xl transition-all duration-200 disabled:opcaity-50 disabled:cursor-not-allowed"
+                            className="px-5 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             Cancel
                         </button>

@@ -7,6 +7,7 @@ import fs from 'fs/promises';
 import mongoose from 'mongoose';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import ChatHistory from '../models/ChatHistory.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -319,6 +320,19 @@ export const deleteDocument = async (req, res, next) => {
             });
         }
 
+        //1. Delete everything that belongs to this document first.
+        //   If this fails, the document is kept so the user can simply retry.
+        const owner = { documentId: document._id, userId: req.user._id };
+        await Promise.all([
+            Flashcard.deleteMany(owner),
+            Quiz.deleteMany(owner),
+            ChatHistory.deleteMany(owner),
+        ]);
+
+        //2. Delete the document record
+        await document.deleteOne();
+
+        //3. Delete the PDF file from disk (a failure here never blocks the delete)
         const resolvedPath = await getOnDiskFilePath(document);
         if (resolvedPath) {
             try {
@@ -333,9 +347,6 @@ export const deleteDocument = async (req, res, next) => {
                 }
             }
         }
-
-        //Delete document 
-        await document.deleteOne();
 
         res.status(200).json({
             success: true,

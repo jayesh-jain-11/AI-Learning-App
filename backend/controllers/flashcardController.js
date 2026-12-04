@@ -27,9 +27,13 @@ export const getFlashCards = async (req, res, next) => {
 //@access   Private
 export const getAllFlashCardSets = async (req, res, next) => {
     try {
-        const flashcardSets = await Flashcard.find({ userId: req.user._id })
+
+        const allSets = await Flashcard.find({ userId: req.user._id })
             .populate('documentId', 'title')
             .sort({ createdAt: -1 });
+
+        //Hide sets whose document no longer exists (populate returns null for them)
+        const flashcardSets = allSets.filter(set => set.documentId);
 
         res.status(200).json({
             success: true,
