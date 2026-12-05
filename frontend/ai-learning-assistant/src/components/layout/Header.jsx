@@ -29,7 +29,7 @@ const Header = ({ toggleSidebar }) => {
                             <p className="text-sm font-semibold text-slate-900">
                                 {user?.username || 'User'}
                             </p>
-                            <p className='test-xs text-slate-500 '>
+                            <p className='text-xs text-slate-500 '>
                                 {user?.email || 'user@example.com'}
                             </p>
                         </div>
