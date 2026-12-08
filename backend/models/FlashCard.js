@@ -34,7 +34,7 @@ const flashcardSchema = new mongoose.Schema({
         },
         isStarred: {
             type: Boolean,
-            deafult: false,
+            default: false,
         },
     },],
 }, {

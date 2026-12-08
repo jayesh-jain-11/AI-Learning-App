@@ -23,7 +23,7 @@ const chathistorySchema = new mongoose.Schema({
         },
         timestamp: {
             type: Date,
-            deafult: Date.now
+            default: Date.now
         },
         relevantChunks: {
             type: [Number],

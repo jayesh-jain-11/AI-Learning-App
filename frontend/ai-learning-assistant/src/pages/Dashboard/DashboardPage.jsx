@@ -68,7 +68,7 @@ const DashboardPage = () => {
     ];
     return (
         <div className="min-h-screen">
-            <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] bg-size-[16px_16px] opcaity-30 pointer-events-none" />
+            <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] bg-size-[16px_16px] opacity-30 pointer-events-none" />
 
             <div className="relative max-w-7xl mx-auto">
                 {/* Header */}
