@@ -1,7 +1,8 @@
 import React from 'react'
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { LayoutDashboard, FileText, User, LogOut, BookOpen, X, BrainCircuit } from 'lucide-react';
+import { LayoutDashboard, FileText, User, LogOut, BookOpen, X } from 'lucide-react';
+import logoLight from '../../assets/logo-light.svg';
 
 const Sidebar = ({ isSidebarOpen, toggleSidebar }) => {
 
@@ -44,12 +45,7 @@ const Sidebar = ({ isSidebarOpen, toggleSidebar }) => {
         >
             {/* Logo and Close button for mobile  */}
             <div className="flex items-center justify-between h-16 px-5 border-b border-slate-200/60">
-                <div className="flex items-center gap-3">
-                    <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-linear-to-br from-emerald-400 to-teal-500 shadow-md shadow-emerald-500/20">
-                        <BrainCircuit className="text   " size={20} strokeWidth={2} />
-                    </div>
-                    <h1 className="text-sm md:text-base font-bold text-slate-900 tracking-tight">Ai Learning Assistant</h1>
-                </div>
+                <img src={logoLight} alt="BrainBites" className="h-12 w-auto" />
                 <button onClick={toggleSidebar} className="md:hidden text-slate-500 hover:text-slate-800">
                     <X size={24} />
                 </button>

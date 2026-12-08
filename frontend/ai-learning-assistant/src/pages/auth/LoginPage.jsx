@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from "../../context/AuthContext";
 import authService from "../../services/authService";
-import { BrainCircuit, Mail, Lock, ArrowRight } from 'lucide-react';
+import { Mail, Lock, ArrowRight } from 'lucide-react';
+import logoLight from '../../assets/logo-light.svg';
 import toast from 'react-hot-toast';
 
 const LoginPage = () => {
@@ -40,9 +41,7 @@ const LoginPage = () => {
                 <div className="bg-white/80 backdrop-blur-xl border border-slate-200/60 rounded-3xl shadow-xl shadow-slate-200/50 p-10">
                     { /*Header*/}
                     <div className="text-center mb-10">
-                        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-linear-to-br from-emerald-400 to-teal-500 shadow-lg shadow-emerald-500/25 mb-6">
-                            <BrainCircuit className="w-7 h-7 text-white" strokeWidth={2} />
-                        </div>
+                        <img src={logoLight} alt="BrainBites" className="h-12.5 w-auto mx-auto mb-6 pl-3.5" />
                         <h1 className="text-2xl font-medium text-slate-900 tracking-tight mb-2">
                             Welcome Back
                         </h1>
