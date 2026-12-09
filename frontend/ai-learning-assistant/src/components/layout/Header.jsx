@@ -1,6 +1,7 @@
 import React from 'react'
 import { useAuth } from '../../context/AuthContext';
 import { User, Menu } from 'lucide-react';
+import ThemeToggle from '../common/ThemeToggle';
 
 const Header = ({ toggleSidebar }) => {
 
@@ -18,6 +19,7 @@ const Header = ({ toggleSidebar }) => {
             <div className="hidden md:block"></div>
 
             <div className="flex items-center gap-3">
+                <ThemeToggle />
 
                 {/*User Profile*/}
                 <div className="flex items-center gap-3 pl-3 border-l border-slate-200/60">

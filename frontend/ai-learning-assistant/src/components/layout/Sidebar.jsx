@@ -3,10 +3,13 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { LayoutDashboard, FileText, User, LogOut, BookOpen, X } from 'lucide-react';
 import logoLight from '../../assets/logo-light.svg';
+import logoDark from '../../assets/logo-dark.svg';
+import { useTheme } from '../../context/ThemeContext';
 
 const Sidebar = ({ isSidebarOpen, toggleSidebar }) => {
 
     const { logout } = useAuth();
+    const { theme } = useTheme();
     const navigate = useNavigate();
 
     const handleLogout = () => {
@@ -45,7 +48,7 @@ const Sidebar = ({ isSidebarOpen, toggleSidebar }) => {
         >
             {/* Logo and Close button for mobile  */}
             <div className="flex items-center justify-between h-16 px-5 border-b border-slate-200/60">
-                <img src={logoLight} alt="BrainBites" className="h-12 w-auto" />
+                <img src={theme === 'dark' ? logoDark : logoLight} alt="BrainBites" className="h-12 w-auto" />
                 <button onClick={toggleSidebar} className="md:hidden text-slate-500 hover:text-slate-800">
                     <X size={24} />
                 </button>

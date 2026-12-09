@@ -3,9 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import authService from "../../services/authService";
 import { Mail, Lock, ArrowRight, User } from 'lucide-react';
 import logoLight from '../../assets/logo-light.svg';
+import logoDark from '../../assets/logo-dark.svg';
+import { useTheme } from '../../context/ThemeContext';
 import toast from 'react-hot-toast';
+import ThemeToggle from '../../components/common/ThemeToggle';
 
 const RegisterPage = () => {
+    const { theme } = useTheme();
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -40,7 +44,7 @@ const RegisterPage = () => {
 
     return (
         <div className="flex items-center justify-center min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-50">
-
+            <ThemeToggle className="fixed top-4 right-4 z-10" />
             <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] bg-size-[16px_16px] opacity-30" />
 
             <div className="relative w-full max-w-md px-6">
@@ -48,7 +52,7 @@ const RegisterPage = () => {
 
                     { /*Header*/}
                     <div className="text-center mb-10">
-                        <img src={logoLight} alt="BrainBites" className="h-12.5 w-auto mx-auto mb-6 pl-3.5" />
+                        <img src={theme === 'dark' ? logoDark : logoLight} alt="BrainBites" className="h-12.5 w-auto mx-auto mb-6 pl-3.5" />
                         <h1 className="text-2xl font-medium text-slate-900 tracking-tight mb-2">
                             Create an account
                         </h1>

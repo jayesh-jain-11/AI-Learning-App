@@ -4,9 +4,13 @@ import { useAuth } from "../../context/AuthContext";
 import authService from "../../services/authService";
 import { Mail, Lock, ArrowRight } from 'lucide-react';
 import logoLight from '../../assets/logo-light.svg';
+import logoDark from '../../assets/logo-dark.svg';
+import { useTheme } from '../../context/ThemeContext';
 import toast from 'react-hot-toast';
+import ThemeToggle from '../../components/common/ThemeToggle';
 
 const LoginPage = () => {
+    const { theme } = useTheme();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
@@ -34,6 +38,7 @@ const LoginPage = () => {
     };
     return (
         <div className="flex items-center justify-center min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-50">
+            <ThemeToggle className="fixed top-4 right-4 z-10" />
 
             <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] bg-size-[16px_16px] opacity-30" />
 
@@ -41,7 +46,7 @@ const LoginPage = () => {
                 <div className="bg-white/80 backdrop-blur-xl border border-slate-200/60 rounded-3xl shadow-xl shadow-slate-200/50 p-10">
                     { /*Header*/}
                     <div className="text-center mb-10">
-                        <img src={logoLight} alt="BrainBites" className="h-12.5 w-auto mx-auto mb-6 pl-3.5" />
+                        <img src={theme === 'dark' ? logoDark : logoLight} alt="BrainBites" className="h-12.5 w-auto mx-auto mb-6 pl-3.5" />
                         <h1 className="text-2xl font-medium text-slate-900 tracking-tight mb-2">
                             Welcome Back
                         </h1>
